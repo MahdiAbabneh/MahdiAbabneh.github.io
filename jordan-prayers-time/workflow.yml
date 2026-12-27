@@ -1,0 +1,47 @@
+# Copy this file to .github/workflows/jordan-prayer-times.yml
+name: Jordan prayer times
+
+on:
+  schedule: # daily, 15 December to 31 January, 09:17 in Amman
+    - cron: "17 6 15-31 12 *"
+    - cron: "17 6 * 1 *"
+  workflow_dispatch: # the "Run workflow" button
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: jordan-prayer-times
+
+jobs:
+  update:
+    runs-on: ubuntu-latest # Chrome is already installed here
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: jordan-prayers-time
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run new-year
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file=$(git ls-files --others data)
+          if [ -z "$file" ]; then echo "No new file."; exit 0; fi
+          branch=$(basename "$file" .json)
+          if [ -n "$(gh pr list --head "$branch" --state all --json number --jq '.[].number')" ]; then
+            echo "A pull request for $branch already exists."; exit 0
+          fi
+          if [ -z "$(git ls-remote --heads origin "$branch")" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git switch -c "$branch"
+            git add -f "$file"
+            git commit -m "Add $branch"
+            git push origin "$branch"
+          fi
+          gh pr create --head "$branch" --title "Add $branch" \
+            --body "Official times from https://www.awqaf.gov.jo/ar/Pages/PrayerTime. Compare a few days with the site before you merge."

@@ -1,0 +1,12 @@
+{
+  "name": "jordan-prayers-time",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun run index.ts", "new-year": "bun run index.ts --new-year",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}
