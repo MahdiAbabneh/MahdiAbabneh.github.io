@@ -14,6 +14,17 @@ export const AREAS: Record<string, string> = {
   aqaba: "العقبة",
   jerashAndAjloun: "جرش وعجلون",
   mafraq: "المفرق",
+  // Smaller areas the site also lists. The keys are the ones the app reads
+  // (lib/Compouents/widgets.dart); without them it uses the parent area above.
+  northernGhor: "الأغوار الشمالية",
+  middleGhor: "الأغوار الوسطى",
+  dhiban: "ذيبان",
+  azraq: "الأزرق",
+  shobakPetra: "الشوبك والبتراء",
+  dhleilHashemiyya: "الظليل والهاشمية",
+  ruwaished: "الرويشد",
+  // Not "القدس": the site lists it but shows no times for it (checked
+  // 2026-12-30, "لا يوجد محتوى لعرضه"), and one empty area saves nothing.
 };
 
 type Day = Record<(typeof PRAYERS)[number], string>;
